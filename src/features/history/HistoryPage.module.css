@@ -1,0 +1,165 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: var(--text-page-title);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.stateMessage {
+  color: var(--text-secondary);
+}
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 28px 24px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+}
+
+.emptyState h2 {
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: 700;
+}
+
+.emptyState p {
+  max-width: 58ch;
+  color: var(--text-secondary);
+}
+
+.ctaLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch-min);
+  width: fit-content;
+  margin-top: 4px;
+  padding: 10px 18px;
+  border-radius: var(--radius);
+  background-color: var(--accent-primary);
+  color: var(--accent-primary-on);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.list {
+  background-color: var(--bg-surface);
+  border-top: 1px solid var(--border-color);
+}
+
+.item {
+  border-bottom: 1px solid var(--border-color);
+}
+
+.rowButton {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 76px;
+  padding: 16px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  color: var(--text-primary);
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.rowButton:hover {
+  background-color: var(--bg-surface-subtle);
+}
+
+.rowMain {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.workoutName {
+  font-size: 1.125rem;
+  font-weight: 700;
+  overflow-wrap: break-word;
+}
+
+.meta {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.rowRight {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.stats {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.duration {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--accent-done-fg);
+}
+
+.setsCount {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.details {
+  padding: 0 16px 16px;
+  background-color: var(--bg-surface-subtle);
+}
+
+.exerciseList {
+  border-top: 1px solid var(--border-color);
+}
+
+.exerciseRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.exerciseRow:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.exerciseName {
+  font-weight: 600;
+}
+
+.exerciseMeta {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
