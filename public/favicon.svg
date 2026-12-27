@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Cadência">
+  <rect width="512" height="512" rx="96" fill="#111C2E"/>
+  <circle cx="256" cy="256" r="168" fill="none" stroke="#1F4FD1" stroke-width="52"/>
+  <path d="M256 88 A168 168 0 0 1 424 256" fill="none" stroke="#F2B705" stroke-width="52" stroke-linecap="butt"/>
+  <circle cx="256" cy="256" r="98" fill="none" stroke="#EEF2F7" stroke-width="10"/>
+  <circle cx="256" cy="256" r="36" fill="#EEF2F7"/>
+</svg>

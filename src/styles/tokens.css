@@ -1,0 +1,104 @@
+:root {
+  /* Palette: Light theme (Gym chalk & competition plates) */
+  --bg-page: #f3f5f7;
+  --bg-surface: #ffffff;
+  --bg-surface-subtle: #e9eef3;
+  --text-primary: #111c2e;
+  --text-secondary: #435166;
+  --border-color: #d2dbe4;
+  --border-strong: #b4c1ce;
+
+  /* Sidebar (always solid ink anchor) */
+  --sidebar-bg: #111c2e;
+  --sidebar-text: #eef2f7;
+  --sidebar-muted: #9fb0c7;
+  --sidebar-hover: #1b2b45;
+  --sidebar-active: #1f4fd1;
+  --sidebar-border: #20314b;
+
+  /* Functional plate accents */
+  --accent-primary: #1f4fd1;
+  --accent-primary-hover: #1940ad;
+  --accent-primary-fg: #1f4fd1;
+  --accent-primary-on: #ffffff;
+
+  --accent-rest: #f2b705;
+  --accent-rest-hover: #dba504;
+  --accent-rest-on: #111c2e;
+  --accent-rest-track: #d9dfe6;
+
+  --accent-done: #177a4f;
+  --accent-done-hover: #126340;
+  --accent-done-fg: #177a4f;
+  --accent-done-on: #ffffff;
+
+  --accent-danger: #c23b32;
+  --accent-danger-hover: #a63129;
+  --accent-danger-fg: #c23b32;
+  --accent-danger-on: #ffffff;
+
+  --overlay-backdrop: rgba(17, 28, 46, 0.56);
+
+  /* Typography (2 families, 3 body scales + display h1) */
+  --font-display: 'Barlow Condensed', sans-serif;
+  --font-body: 'Barlow', sans-serif;
+
+  --text-sm: 0.875rem;
+  --text-body: 1rem;
+  --text-heading: 1.375rem;
+  --text-page-title: clamp(1.875rem, 3vw, 2.5rem);
+
+  /* Shape & rhythm */
+  --radius: 6px;
+  --radius-circle: 50%;
+  --touch-min: 48px;
+
+  /* Layout */
+  --sidebar-width: 240px;
+  --sidebar-rail-width: 72px;
+  --mobile-header-height: 56px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-med: 210ms;
+}
+
+:root[data-theme='dark'] {
+  --bg-page: #0d1522;
+  --bg-surface: #162236;
+  --bg-surface-subtle: #1e2e47;
+  --text-primary: #eef2f7;
+  --text-secondary: #a8b8ce;
+  --border-color: #2a3b55;
+  --border-strong: #3b5070;
+
+  --sidebar-bg: #09101b;
+  --sidebar-text: #eef2f7;
+  --sidebar-muted: #8fa3be;
+  --sidebar-hover: #152236;
+  --sidebar-active: #2d62eb;
+  --sidebar-border: #1a2940;
+
+  --accent-primary: #2d62eb;
+  --accent-primary-hover: #3d70f2;
+  --accent-primary-fg: #7da3ff;
+  --accent-primary-on: #ffffff;
+
+  --accent-rest: #f2b705;
+  --accent-rest-hover: #ffd038;
+  --accent-rest-on: #111c2e;
+  --accent-rest-track: #26364e;
+
+  --accent-done: #177a4f;
+  --accent-done-hover: #1d8f5d;
+  --accent-done-fg: #4ade9f;
+  --accent-done-on: #ffffff;
+
+  --accent-danger: #c23b32;
+  --accent-danger-hover: #d6473e;
+  --accent-danger-fg: #ff827a;
+  --accent-danger-on: #ffffff;
+
+  --overlay-backdrop: rgba(5, 10, 18, 0.72);
+}

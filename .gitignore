@@ -1,0 +1,8 @@
+*.xlsx
+*.xls
+local-data/
+*backup*.json
+node_modules/
+dist/
+.env*
+coverage/
