@@ -1,0 +1,114 @@
+.filterArea {
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.counter {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.listArea {
+  flex: 1 1 auto;
+  min-height: 220px;
+  max-height: 460px;
+  overflow-y: auto;
+}
+
+@media (max-width: 767px) {
+  .listArea {
+    max-height: none;
+  }
+}
+
+.row {
+  border-bottom: 1px solid var(--border-color);
+  background-color: var(--bg-surface);
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.row:hover {
+  background-color: var(--bg-surface-subtle);
+}
+
+.rowSelected {
+  background-color: var(--bg-surface-subtle);
+}
+
+.rowLabel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 66px;
+  padding: 10px 20px;
+  cursor: pointer;
+}
+
+.rowLabel:focus-within {
+  outline: 2px solid var(--accent-primary-fg);
+  outline-offset: -2px;
+}
+
+.checkboxBox {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  border: 2px solid var(--border-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--bg-surface);
+  color: #ffffff;
+}
+
+.checkboxChecked {
+  background-color: var(--accent-primary);
+  border-color: var(--accent-primary);
+}
+
+.icon {
+  color: var(--text-secondary);
+}
+
+.textBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.name {
+  font-weight: 600;
+  overflow-wrap: break-word;
+}
+
+.meta {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  overflow-wrap: break-word;
+}
+
+.empty {
+  padding: 32px 20px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.emptyHint {
+  margin-top: 8px;
+  font-size: var(--text-sm);
+}
+
+.footerRow {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}

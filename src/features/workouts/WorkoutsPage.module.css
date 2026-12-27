@@ -1,0 +1,273 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.greeting {
+  font-family: var(--font-display);
+  font-size: var(--text-page-title);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.resumeBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 16px 20px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--accent-primary);
+  border-left-width: 4px;
+  border-radius: var(--radius);
+}
+
+.resumeText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.resumeText span {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.resumeActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.libraryNotice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 18px 20px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+}
+
+.libraryText {
+  max-width: 58ch;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.libraryText h2 {
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: 700;
+}
+
+.libraryText p {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.weekSection,
+.dayWorkoutsSection {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sectionTitle {
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: 700;
+}
+
+.weekStrip {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  padding: 12px 6px;
+  background-color: var(--bg-surface);
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.dayCell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 76px;
+  padding: 6px 2px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text-primary);
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.dayCell:hover {
+  background-color: var(--bg-surface-subtle);
+}
+
+.dayShort {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.dayCircle {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-circle);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  border: 2px solid transparent;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.dayToday .dayCircle {
+  border-color: var(--text-primary);
+}
+
+.daySelected .dayCircle {
+  background-color: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary-on);
+}
+
+.daySelected .dayShort {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.dayMarker {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-circle);
+  background-color: transparent;
+}
+
+.dayMarkerActive {
+  background-color: var(--accent-done);
+}
+
+:root[data-theme='dark'] .dayMarkerActive {
+  background-color: var(--accent-done-fg);
+}
+
+.dayHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.workoutList {
+  background-color: var(--bg-surface);
+  border-top: 1px solid var(--border-color);
+}
+
+.workoutRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 18px 16px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.workoutInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 220px;
+}
+
+.workoutName {
+  font-size: 1.125rem;
+  font-weight: 700;
+  overflow-wrap: break-word;
+}
+
+.workoutMeta {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.workoutHint {
+  font-size: var(--text-sm);
+  color: var(--accent-danger-fg);
+}
+
+.workoutActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.stateMessage {
+  color: var(--text-secondary);
+  padding: 16px 0;
+}
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 28px 20px;
+  background-color: var(--bg-surface);
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.emptyState p {
+  color: var(--text-secondary);
+}
+
+.emptyActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.guideLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch-min);
+  padding: 10px 18px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  text-decoration: none;
+  font-weight: 600;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.guideLink:hover {
+  background-color: var(--bg-surface-subtle);
+}
