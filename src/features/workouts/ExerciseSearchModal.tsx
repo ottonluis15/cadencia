@@ -1,14 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { Check, Plus } from 'lucide-react';
 import { Button } from '../../components/Button';
 import { EquipmentIcon } from '../../components/EquipmentIcon';
 import { Modal } from '../../components/Modal';
+import { db, normalizeHiddenCategories } from '../../db/database';
 import type { Exercise } from '../../db/schema';
 import { ExerciseFilters } from '../exercises/ExerciseFilters';
 import {
   EMPTY_EXERCISE_FILTERS,
   filterExercises,
+  filterVisibleExercises,
   type ExerciseFilterState,
 } from '../exercises/filterExercises';
 import styles from './ExerciseSearchModal.module.css';
@@ -26,9 +29,22 @@ export function ExerciseSearchModal({
   onClose,
   onAddSelected,
 }: ExerciseSearchModalProps) {
+  const profile = useLiveQuery(() => db.profile.get('user'));
   const [filters, setFilters] = useState<ExerciseFilterState>(EMPTY_EXERCISE_FILTERS);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
   const listParentRef = useRef<HTMLDivElement>(null);
+
+  const hiddenCategories = useMemo(
+    () => normalizeHiddenCategories(profile?.hiddenCategories),
+    [profile?.hiddenCategories],
+  );
+
+  const visibleExercises = useMemo(
+    () => filterVisibleExercises(exercises, hiddenCategories),
+    [exercises, hiddenCategories],
+  );
+
+  const hiddenCount = exercises.length - visibleExercises.length;
 
   useEffect(() => {
     if (open) {
@@ -38,8 +54,8 @@ export function ExerciseSearchModal({
   }, [open]);
 
   const filtered = useMemo(
-    () => filterExercises(exercises, filters),
-    [exercises, filters],
+    () => filterExercises(visibleExercises, filters),
+    [visibleExercises, filters],
   );
 
   const virtualizer = useVirtualizer({
@@ -93,12 +109,23 @@ export function ExerciseSearchModal({
         <ExerciseFilters
           filters={filters}
           onChange={setFilters}
-          exercises={exercises}
+          exercises={visibleExercises}
+          hiddenCategories={hiddenCategories}
           idPrefix="workout-search"
         />
         <p className={styles.counter} aria-live="polite">
           <strong className="tabular">{filtered.length}</strong>{' '}
           {filtered.length === 1 ? 'exercício encontrado' : 'exercícios encontrados'}
+          {hiddenCount > 0 ? (
+            <>
+              {' '}
+              (<span className="tabular">{hiddenCount}</span>{' '}
+              {hiddenCount === 1
+                ? 'oculto nas configurações'
+                : 'ocultos nas configurações'}
+              )
+            </>
+          ) : null}
         </p>
       </div>
 

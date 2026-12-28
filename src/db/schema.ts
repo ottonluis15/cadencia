@@ -105,10 +105,20 @@ export interface ActiveSession {
   updatedAt: number;
 }
 
+export type CategoryGroupKey = 'equipment' | 'muscleGroup' | 'difficulty' | 'bodyRegion';
+
+export interface HiddenCategories {
+  equipment: string[];
+  muscleGroup: string[];
+  difficulty: string[];
+  bodyRegion: string[];
+}
+
 export interface UserProfile {
   id: 'user';
   displayName: string;
   theme: ThemePreference;
+  hiddenCategories?: HiddenCategories;
 }
 
 export interface CadenciaBackup {

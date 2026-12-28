@@ -39,6 +39,29 @@
   color: var(--text-secondary);
 }
 
+.counterLink {
+  color: var(--accent-primary-fg);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.counterLink:hover {
+  text-decoration: underline;
+}
+
+.adjustBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch-min);
+  padding: 10px 18px;
+  border-radius: var(--radius);
+  background-color: var(--accent-primary);
+  color: var(--accent-primary-on);
+  text-decoration: none;
+  font-weight: 600;
+}
+
 .virtualContainer {
   max-height: min(64dvh, 640px);
   overflow-y: auto;

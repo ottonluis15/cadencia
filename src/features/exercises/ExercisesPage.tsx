@@ -1,10 +1,11 @@
 import { useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { FileSpreadsheet, Pencil, Plus } from 'lucide-react';
 import { Button } from '../../components/Button';
 import { EquipmentIcon } from '../../components/EquipmentIcon';
-import { db } from '../../db/database';
+import { db, normalizeHiddenCategories } from '../../db/database';
 import type { Exercise } from '../../db/schema';
 import { ExerciseDetailModal } from './ExerciseDetailModal';
 import { ExerciseFilters } from './ExerciseFilters';
@@ -12,6 +13,7 @@ import { ExerciseFormModal } from './ExerciseFormModal';
 import {
   EMPTY_EXERCISE_FILTERS,
   filterExercises,
+  filterVisibleExercises,
   hasActiveFilters,
   type ExerciseFilterState,
 } from './filterExercises';
@@ -20,6 +22,7 @@ import styles from './ExercisesPage.module.css';
 
 export function ExercisesPage() {
   const allExercises = useLiveQuery(() => db.exercises.orderBy('name').toArray());
+  const profile = useLiveQuery(() => db.profile.get('user'));
   const [filters, setFilters] = useState<ExerciseFilterState>(EMPTY_EXERCISE_FILTERS);
   const [selectedExercise, setSelectedExercise] = useState<Exercise | null>(null);
   const [editingExercise, setEditingExercise] = useState<Exercise | null>(null);
@@ -28,10 +31,21 @@ export function ExercisesPage() {
 
   const listParentRef = useRef<HTMLDivElement>(null);
 
-  const filtered = useMemo(() => {
+  const hiddenCategories = useMemo(
+    () => normalizeHiddenCategories(profile?.hiddenCategories),
+    [profile?.hiddenCategories],
+  );
+
+  const visibleExercises = useMemo(() => {
     if (!allExercises) return [];
-    return filterExercises(allExercises, filters);
-  }, [allExercises, filters]);
+    return filterVisibleExercises(allExercises, hiddenCategories);
+  }, [allExercises, hiddenCategories]);
+
+  const hiddenCount = (allExercises?.length ?? 0) - visibleExercises.length;
+
+  const filtered = useMemo(() => {
+    return filterExercises(visibleExercises, filters);
+  }, [visibleExercises, filters]);
 
   const virtualizer = useVirtualizer({
     count: filtered.length,
@@ -92,18 +106,47 @@ export function ExercisesPage() {
             </Button>
           </div>
         </section>
+      ) : visibleExercises.length === 0 ? (
+        <section className={styles.emptyState}>
+          <h2>Todos os exercícios estão ocultos</h2>
+          <p>
+            Os {hiddenCount}{' '}
+            {hiddenCount === 1 ? 'exercício da biblioteca está' : 'exercícios da biblioteca estão'}{' '}
+            ocultos pelas categorias desmarcadas nas configurações do Perfil.
+          </p>
+          <div className={styles.emptyActions}>
+            <Link to="/perfil" className={styles.adjustBtn}>
+              Ajustar categorias
+            </Link>
+          </div>
+        </section>
       ) : (
         <>
           <section className={styles.filtersSection} aria-label="Filtros de exercícios">
             <ExerciseFilters
               filters={filters}
               onChange={setFilters}
-              exercises={allExercises}
+              exercises={visibleExercises}
+              hiddenCategories={hiddenCategories}
               idPrefix="exercises-page"
             />
             <p className={styles.counter} aria-live="polite">
               <strong className="tabular">{filtered.length}</strong>{' '}
               {filtered.length === 1 ? 'exercício encontrado' : 'exercícios encontrados'}
+              {hiddenCount > 0 ? (
+                <>
+                  {' '}
+                  (<span className="tabular">{hiddenCount}</span>{' '}
+                  {hiddenCount === 1
+                    ? 'oculto nas configurações'
+                    : 'ocultos nas configurações'}{' '}
+                  ·{' '}
+                  <Link to="/perfil" className={styles.counterLink}>
+                    Ajustar
+                  </Link>
+                  )
+                </>
+              ) : null}
             </p>
           </section>
 

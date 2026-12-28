@@ -1,7 +1,14 @@
-import { db, type CadenciaDatabase } from './database';
+import {
+  db,
+  EMPTY_HIDDEN_CATEGORIES,
+  normalizeHiddenCategories,
+  type CadenciaDatabase,
+} from './database';
 import type {
   CadenciaBackup,
+  CategoryGroupKey,
   Exercise,
+  HiddenCategories,
   ThemePreference,
   UserProfile,
   Workout,
@@ -29,6 +36,22 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isValidTheme(value: unknown): value is ThemePreference {
   return value === 'system' || value === 'light' || value === 'dark';
+}
+
+const CATEGORY_KEYS: CategoryGroupKey[] = [
+  'equipment',
+  'muscleGroup',
+  'difficulty',
+  'bodyRegion',
+];
+
+function isValidHiddenCategories(value: unknown): value is Partial<HiddenCategories> {
+  if (!isRecord(value)) return false;
+  return CATEGORY_KEYS.every((key) => {
+    const entry = value[key];
+    if (entry === undefined) return true;
+    return Array.isArray(entry) && entry.every((item) => typeof item === 'string');
+  });
 }
 
 function isValidExercise(value: unknown): value is Exercise {
@@ -102,10 +125,11 @@ export async function exportBackupData(
     database.workoutHistory.toArray(),
   ]);
 
-  const safeProfile: UserProfile = profile ?? {
+  const safeProfile: UserProfile = {
     id: 'user',
-    displayName: '',
-    theme: 'system',
+    displayName: profile?.displayName ?? '',
+    theme: profile?.theme ?? 'system',
+    hiddenCategories: normalizeHiddenCategories(profile?.hiddenCategories),
   };
 
   return {
@@ -138,6 +162,17 @@ export function validateBackupPayload(raw: unknown): BackupValidationResult {
     return { ok: false, error: 'Nome ou preferência de tema inválidos no perfil.' };
   }
 
+  let hiddenCategories: HiddenCategories = EMPTY_HIDDEN_CATEGORIES;
+  if (raw.profile.hiddenCategories !== undefined) {
+    if (!isValidHiddenCategories(raw.profile.hiddenCategories)) {
+      return {
+        ok: false,
+        error: 'As categorias ocultas do perfil são inválidas.',
+      };
+    }
+    hiddenCategories = normalizeHiddenCategories(raw.profile.hiddenCategories);
+  }
+
   if (!Array.isArray(raw.exercises) || !raw.exercises.every(isValidExercise)) {
     return { ok: false, error: 'A lista de exercícios do backup é inválida.' };
   }
@@ -162,6 +197,7 @@ export function validateBackupPayload(raw: unknown): BackupValidationResult {
       id: 'user',
       displayName: raw.profile.displayName,
       theme: raw.profile.theme,
+      hiddenCategories,
     },
     exercises: raw.exercises,
     workouts: raw.workouts,
@@ -206,6 +242,7 @@ export async function importBackupData(
         id: 'user',
         displayName: backup.profile.displayName,
         theme: backup.profile.theme,
+        hiddenCategories: normalizeHiddenCategories(backup.profile.hiddenCategories),
       });
 
       if (backup.exercises.length > 0) {

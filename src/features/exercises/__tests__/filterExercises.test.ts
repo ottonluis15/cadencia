@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Exercise } from '../../../db/schema';
-import { EMPTY_EXERCISE_FILTERS, filterExercises } from '../filterExercises';
+import {
+  collectDistinctOptions,
+  EMPTY_EXERCISE_FILTERS,
+  filterExercises,
+  filterVisibleExercises,
+  isExerciseHiddenByCategories,
+} from '../filterExercises';
 
 const SAMPLE: Exercise[] = [
   {
@@ -70,5 +76,39 @@ describe('filterExercises', () => {
       equipment: 'Peso corporal',
     });
     expect(result.map((e) => e.id)).toEqual(['2']);
+  });
+
+  it('hides exercises and options belonging to deselected categories', () => {
+    const ringExercise: Exercise = {
+      id: '4',
+      name: 'Barra fixa nas argolas',
+      measurementType: 'reps',
+      muscleGroup: 'Costas',
+      equipment: 'Argolas',
+      difficulty: 'Avançado',
+      bodyRegion: 'Membros superiores',
+      source: 'user',
+      userEdited: true,
+      createdAt: 1,
+      updatedAt: 1,
+    };
+    const hidden = {
+      equipment: ['Argolas'],
+      muscleGroup: ['Quadríceps'],
+      difficulty: [],
+      bodyRegion: [],
+    };
+    expect(isExerciseHiddenByCategories(ringExercise, hidden)).toBe(true);
+    expect(isExerciseHiddenByCategories(SAMPLE[1], hidden)).toBe(false);
+
+    const visible = filterVisibleExercises([...SAMPLE, ringExercise], hidden);
+    expect(visible.map((e) => e.id)).toEqual(['1', '2']);
+
+    const equipOpts = collectDistinctOptions(
+      ['Argolas', 'Barra', 'Peso corporal'],
+      [],
+      hidden.equipment,
+    );
+    expect(equipOpts).toEqual(['Barra', 'Peso corporal']);
   });
 });

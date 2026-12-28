@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { AlertCircle, CheckCircle2, Download, HelpCircle, Upload } from 'lucide-react';
@@ -10,9 +10,18 @@ import {
   validateBackupPayload,
   type BackupSummary,
 } from '../../db/backup';
-import { db, ensureDefaultProfile } from '../../db/database';
-import type { CadenciaBackup, ThemePreference } from '../../db/schema';
+import {
+  db,
+  ensureDefaultProfile,
+  normalizeHiddenCategories,
+} from '../../db/database';
+import type {
+  CadenciaBackup,
+  HiddenCategories,
+  ThemePreference,
+} from '../../db/schema';
 import { getLocalDateKey } from '../../utils/schedule';
+import { CategoryPreferences } from './CategoryPreferences';
 import styles from './ProfilePage.module.css';
 
 const THEME_LABELS: Record<ThemePreference, string> = {
@@ -23,6 +32,8 @@ const THEME_LABELS: Record<ThemePreference, string> = {
 
 export function ProfilePage() {
   const profile = useLiveQuery(() => db.profile.get('user'));
+  const queriedExercises = useLiveQuery(() => db.exercises.toArray());
+  const allExercises = useMemo(() => queriedExercises ?? [], [queriedExercises]);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [displayName, setDisplayName] = useState('');
@@ -46,6 +57,7 @@ export function ProfilePage() {
   }, [profile]);
 
   const currentTheme: ThemePreference = profile?.theme ?? 'system';
+  const hiddenCategories = normalizeHiddenCategories(profile?.hiddenCategories);
 
   const handleSaveName = async (event: FormEvent) => {
     event.preventDefault();
@@ -53,6 +65,7 @@ export function ProfilePage() {
       id: 'user',
       displayName: displayName.trim(),
       theme: currentTheme,
+      hiddenCategories,
     });
     setNameSaved(true);
     window.setTimeout(() => setNameSaved(false), 2600);
@@ -63,6 +76,16 @@ export function ProfilePage() {
       id: 'user',
       displayName: profile?.displayName ?? displayName.trim(),
       theme,
+      hiddenCategories,
+    });
+  };
+
+  const handleHiddenCategoriesChange = async (next: HiddenCategories) => {
+    await db.profile.put({
+      id: 'user',
+      displayName: profile?.displayName ?? displayName.trim(),
+      theme: currentTheme,
+      hiddenCategories: normalizeHiddenCategories(next),
     });
   };
 
@@ -206,6 +229,22 @@ export function ProfilePage() {
             );
           })}
         </div>
+      </section>
+
+      <section className={styles.section} aria-labelledby="categorias-title">
+        <h2 id="categorias-title" className={styles.sectionTitle}>
+          Categorias visíveis
+        </h2>
+        <p className={styles.description}>
+          Desmarque categorias que você não usa (por exemplo, Argolas em Equipamento)
+          para ocultar esses exercícios da biblioteca e dos filtros. Treinos salvos e o
+          histórico não são alterados.
+        </p>
+        <CategoryPreferences
+          hiddenCategories={hiddenCategories}
+          exercises={allExercises}
+          onChange={(next) => void handleHiddenCategoriesChange(next)}
+        />
       </section>
 
       <section className={styles.section} aria-labelledby="backup-title">

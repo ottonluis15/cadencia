@@ -1,4 +1,5 @@
-import { useEffect, useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useMemo, useState, type FormEvent } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { Button } from '../../components/Button';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { Modal } from '../../components/Modal';
@@ -7,6 +8,7 @@ import {
   createId,
   db,
   deleteExerciseCascade,
+  normalizeHiddenCategories,
 } from '../../db/database';
 import type { Exercise, MeasurementType } from '../../db/schema';
 import {
@@ -35,6 +37,11 @@ export function ExerciseFormModal({
 }: ExerciseFormModalProps) {
   const isEditing = Boolean(exercise);
   const formId = useId();
+  const profile = useLiveQuery(() => db.profile.get('user'));
+  const hiddenCategories = useMemo(
+    () => normalizeHiddenCategories(profile?.hiddenCategories),
+    [profile?.hiddenCategories],
+  );
 
   const [name, setName] = useState('');
   const [measurementType, setMeasurementType] = useState<MeasurementType>('reps');
@@ -79,22 +86,49 @@ export function ExerciseFormModal({
     setConfirmDeleteOpen(false);
   }, [open, exercise]);
 
-  const muscleOptions =
-    muscleGroup && !MUSCLE_GROUP_OPTIONS.includes(muscleGroup)
-      ? [muscleGroup, ...MUSCLE_GROUP_OPTIONS]
-      : MUSCLE_GROUP_OPTIONS;
-  const equipmentOptions =
-    equipment && !EQUIPMENT_OPTIONS.includes(equipment)
-      ? [equipment, ...EQUIPMENT_OPTIONS]
-      : EQUIPMENT_OPTIONS;
-  const difficultyOptions =
-    difficulty && !DIFFICULTY_OPTIONS.includes(difficulty)
-      ? [difficulty, ...DIFFICULTY_OPTIONS]
-      : DIFFICULTY_OPTIONS;
-  const regionOptions =
-    bodyRegion && !BODY_REGION_OPTIONS.includes(bodyRegion)
-      ? [bodyRegion, ...BODY_REGION_OPTIONS]
-      : BODY_REGION_OPTIONS;
+  const buildOptions = (
+    baseOptions: string[],
+    hiddenList: string[],
+    currentValue: string,
+    fallbackIfEmpty: boolean,
+  ): string[] => {
+    const hiddenSet = new Set(hiddenList);
+    let filteredOpts = baseOptions.filter(
+      (opt) => !hiddenSet.has(opt) || opt === currentValue,
+    );
+    if (fallbackIfEmpty && filteredOpts.length === 0) {
+      filteredOpts = [...baseOptions];
+    }
+    if (currentValue && !filteredOpts.includes(currentValue)) {
+      return [currentValue, ...filteredOpts];
+    }
+    return filteredOpts;
+  };
+
+  const muscleOptions = buildOptions(
+    MUSCLE_GROUP_OPTIONS,
+    hiddenCategories.muscleGroup,
+    muscleGroup,
+    true,
+  );
+  const equipmentOptions = buildOptions(
+    EQUIPMENT_OPTIONS,
+    hiddenCategories.equipment,
+    equipment,
+    true,
+  );
+  const difficultyOptions = buildOptions(
+    DIFFICULTY_OPTIONS,
+    hiddenCategories.difficulty,
+    difficulty,
+    false,
+  );
+  const regionOptions = buildOptions(
+    BODY_REGION_OPTIONS,
+    hiddenCategories.bodyRegion,
+    bodyRegion,
+    false,
+  );
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();

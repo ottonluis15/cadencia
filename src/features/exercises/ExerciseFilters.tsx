@@ -1,5 +1,5 @@
 import { Search, X } from 'lucide-react';
-import type { Exercise, MeasurementType } from '../../db/schema';
+import type { Exercise, HiddenCategories, MeasurementType } from '../../db/schema';
 import {
   BODY_REGION_OPTIONS,
   DIFFICULTY_OPTIONS,
@@ -19,6 +19,7 @@ export interface ExerciseFiltersProps {
   filters: ExerciseFilterState;
   onChange: (next: ExerciseFilterState) => void;
   exercises: Exercise[];
+  hiddenCategories?: HiddenCategories;
   idPrefix?: string;
 }
 
@@ -26,23 +27,28 @@ export function ExerciseFilters({
   filters,
   onChange,
   exercises,
+  hiddenCategories,
   idPrefix = 'ex-filter',
 }: ExerciseFiltersProps) {
   const muscleOptions = collectDistinctOptions(
     MUSCLE_GROUP_OPTIONS,
     exercises.map((e) => e.muscleGroup),
+    hiddenCategories?.muscleGroup,
   );
   const equipmentOptions = collectDistinctOptions(
     EQUIPMENT_OPTIONS,
     exercises.map((e) => e.equipment),
+    hiddenCategories?.equipment,
   );
   const difficultyOptions = collectDistinctOptions(
     DIFFICULTY_OPTIONS,
     exercises.map((e) => e.difficulty),
+    hiddenCategories?.difficulty,
   );
   const regionOptions = collectDistinctOptions(
     BODY_REGION_OPTIONS,
     exercises.map((e) => e.bodyRegion),
+    hiddenCategories?.bodyRegion,
   );
 
   const active = hasActiveFilters(filters);

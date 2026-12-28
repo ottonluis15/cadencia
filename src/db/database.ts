@@ -2,6 +2,7 @@ import Dexie, { type Table } from 'dexie';
 import type {
   ActiveSession,
   Exercise,
+  HiddenCategories,
   UserProfile,
   Workout,
   WorkoutHistoryEntry,
@@ -29,10 +30,35 @@ export class CadenciaDatabase extends Dexie {
 
 export const db = new CadenciaDatabase();
 
+export const EMPTY_HIDDEN_CATEGORIES: HiddenCategories = {
+  equipment: [],
+  muscleGroup: [],
+  difficulty: [],
+  bodyRegion: [],
+};
+
+export function normalizeHiddenCategories(
+  raw?: Partial<HiddenCategories>,
+): HiddenCategories {
+  const dedupe = (list: unknown): string[] => {
+    if (!Array.isArray(list)) return [];
+    return Array.from(
+      new Set(list.filter((item): item is string => typeof item === 'string' && item.trim().length > 0)),
+    );
+  };
+  return {
+    equipment: dedupe(raw?.equipment),
+    muscleGroup: dedupe(raw?.muscleGroup),
+    difficulty: dedupe(raw?.difficulty),
+    bodyRegion: dedupe(raw?.bodyRegion),
+  };
+}
+
 export const DEFAULT_PROFILE: UserProfile = {
   id: 'user',
   displayName: '',
   theme: 'system',
+  hiddenCategories: EMPTY_HIDDEN_CATEGORIES,
 };
 
 export async function ensureDefaultProfile(

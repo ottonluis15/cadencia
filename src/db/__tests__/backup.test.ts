@@ -23,7 +23,17 @@ describe('backup and non-destructive reimport', () => {
   });
 
   it('exports, validates, and atomically restores a backup', async () => {
-    await testDb.profile.put({ id: 'user', displayName: 'Ana', theme: 'dark' });
+    await testDb.profile.put({
+      id: 'user',
+      displayName: 'Ana',
+      theme: 'dark',
+      hiddenCategories: {
+        equipment: ['Argolas'],
+        muscleGroup: [],
+        difficulty: [],
+        bodyRegion: [],
+      },
+    });
     await testDb.exercises.put({
       id: 'usr:1',
       name: 'Agachamento livre',
@@ -65,10 +75,44 @@ describe('backup and non-destructive reimport', () => {
     await testDb.profile.put({ id: 'user', displayName: 'Outro', theme: 'light' });
 
     await importBackupData(validated.data, testDb);
-    expect((await testDb.profile.get('user'))?.displayName).toBe('Ana');
+    const restoredProfile = await testDb.profile.get('user');
+    expect(restoredProfile?.displayName).toBe('Ana');
+    expect(restoredProfile?.hiddenCategories?.equipment).toEqual(['Argolas']);
     expect(await testDb.exercises.count()).toBe(1);
     expect(await testDb.workouts.count()).toBe(1);
     expect(await testDb.workoutHistory.count()).toBe(1);
+  });
+
+  it('keeps backwards compatibility with v1 backups without hiddenCategories and rejects malformed ones', () => {
+    const validLegacy = validateBackupPayload({
+      schemaVersion: 1,
+      profile: { displayName: 'Ana', theme: 'light' },
+      exercises: [],
+      workouts: [],
+      workoutHistory: [],
+    });
+    expect(validLegacy.ok).toBe(true);
+    if (validLegacy.ok) {
+      expect(validLegacy.data.profile.hiddenCategories).toEqual({
+        equipment: [],
+        muscleGroup: [],
+        difficulty: [],
+        bodyRegion: [],
+      });
+    }
+
+    const malformed = validateBackupPayload({
+      schemaVersion: 1,
+      profile: {
+        displayName: 'Ana',
+        theme: 'light',
+        hiddenCategories: { equipment: 'Argolas' },
+      },
+      exercises: [],
+      workouts: [],
+      workoutHistory: [],
+    });
+    expect(malformed.ok).toBe(false);
   });
 
   it('rejects invalid backup payloads without altering existing data', () => {

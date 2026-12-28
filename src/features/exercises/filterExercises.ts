@@ -1,4 +1,4 @@
-import type { Exercise, MeasurementType } from '../../db/schema';
+import type { Exercise, HiddenCategories, MeasurementType } from '../../db/schema';
 import { normalizeText } from '../../utils/normalize';
 
 export interface ExerciseFilterState {
@@ -68,15 +68,54 @@ export function filterExercises(
   });
 }
 
+export function countHiddenCategories(hidden?: HiddenCategories): number {
+  if (!hidden) return 0;
+  return (
+    hidden.equipment.length +
+    hidden.muscleGroup.length +
+    hidden.difficulty.length +
+    hidden.bodyRegion.length
+  );
+}
+
+export function isExerciseHiddenByCategories(
+  exercise: Pick<Exercise, 'equipment' | 'muscleGroup' | 'difficulty' | 'bodyRegion'>,
+  hidden?: HiddenCategories,
+): boolean {
+  if (!hidden) return false;
+  if (hidden.equipment.includes(exercise.equipment)) return true;
+  if (hidden.muscleGroup.includes(exercise.muscleGroup)) return true;
+  if (exercise.difficulty && hidden.difficulty.includes(exercise.difficulty)) {
+    return true;
+  }
+  if (exercise.bodyRegion && hidden.bodyRegion.includes(exercise.bodyRegion)) {
+    return true;
+  }
+  return false;
+}
+
+export function filterVisibleExercises(
+  exercises: Exercise[],
+  hidden?: HiddenCategories,
+): Exercise[] {
+  if (!hidden || countHiddenCategories(hidden) === 0) {
+    return exercises;
+  }
+  return exercises.filter((ex) => !isExerciseHiddenByCategories(ex, hidden));
+}
+
 export function collectDistinctOptions(
   standardOptions: string[],
   values: (string | undefined)[],
+  excluded?: string[],
 ): string[] {
+  const excludedSet = excluded && excluded.length > 0 ? new Set(excluded) : null;
   const set = new Set<string>(standardOptions);
   for (const val of values) {
     if (val && val.trim().length > 0) {
       set.add(val.trim());
     }
   }
-  return Array.from(set).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const result = Array.from(set).filter((opt) => !excludedSet?.has(opt));
+  return result.sort((a, b) => a.localeCompare(b, 'pt-BR'));
 }
