@@ -1,0 +1,118 @@
+name: Release (Desktop & Android)
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Gerar instalador Windows (Electron)
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npm run desktop:build
+
+      - name: Enviar artefatos Windows
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-installers
+          path: |
+            release-desktop/Cadencia-Setup-*.exe
+            release-desktop/Cadencia-Portable-*.exe
+
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Gerar AppImage Linux (Electron)
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npm run build:native && npx electron-builder --config electron-builder.yml --linux
+
+      - name: Enviar artefato Linux
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-appimage
+          path: release-desktop/Cadencia-*.AppImage
+
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Configurar Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Sincronizar projeto Android (Capacitor)
+        run: npm run mobile:sync
+
+      - name: Gerar APK Android
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          mkdir -p ../release-mobile
+          cp app/build/outputs/apk/debug/app-debug.apk ../release-mobile/Cadencia-Android.apk
+
+      - name: Enviar artefato Android
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: release-mobile/Cadencia-Android.apk
+
+  publish-release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build-windows, build-linux, build-android]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar artefatos
+        uses: actions/download-artifact@v4
+        with:
+          path: release-artifacts
+
+      - name: Anexar instaladores na Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-artifacts/**/*

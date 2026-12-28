@@ -1,0 +1,42 @@
+appId: com.cadencia.app
+productName: Cadência
+copyright: Copyright © 2026 Cadência
+directories:
+  output: release-desktop
+  buildResources: build-assets
+files:
+  - dist/**/*
+  - electron/**/*
+  - build-assets/icon.png
+  - package.json
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+  icon: build-assets/icon.ico
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Cadência
+  language: '1046'
+  artifactName: Cadencia-Setup-${version}.${ext}
+portable:
+  artifactName: Cadencia-Portable-${version}.${ext}
+linux:
+  target:
+    - AppImage
+  icon: build-assets/icon.png
+  category: Utility
+  artifactName: Cadencia-${version}.${ext}
+mac:
+  target:
+    - dmg
+  icon: build-assets/icon.png
+  category: public.app-category.healthcare-fitness
+  artifactName: Cadencia-${version}.${ext}

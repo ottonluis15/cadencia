@@ -92,6 +92,43 @@ git push -u origin main
 
 Depois, no GitHub, acesse **Settings → Pages → Source** e escolha **GitHub Actions**.
 
+## Instaladores (Desktop e Mobile)
+
+Além do PWA no navegador, o repositório já vem preparado para gerar instaladores nativos sem precisar abrir o navegador:
+
+### Desktop (Electron)
+
+```bash
+# Testar localmente na janela Electron
+npm run desktop:dev
+
+# Gerar instalador Windows (Setup .exe + Portable .exe) em release-desktop/
+npm run desktop:build
+```
+
+O app desktop serve a build local pelo protocolo seguro `app://cadencia/` (IndexedDB persistente e Web Worker da planilha funcionando offline) e abre links externos do YouTube no navegador do sistema.
+
+### Mobile (Android via Capacitor)
+
+```bash
+# Sincronizar a build web para o projeto android/
+npm run mobile:sync
+
+# Abrir no Android Studio para gerar o APK ou rodar no celular
+npm run mobile:open
+```
+
+> **Dica de sincronização:** cada instalação (web, `.exe` desktop e `.apk` Android) mantém seu próprio IndexedDB local. Para levar seus treinos entre aparelhos, use **Perfil → Exportar backup / Importar backup**.
+
+### Gerar todos os instaladores automaticamente (GitHub Actions)
+
+O workflow `.github/workflows/release.yml` compila automaticamente os instaladores Windows (`.exe` Setup e Portable), Linux (`.AppImage`) e Android (`.apk`) e os anexa à Release sempre que você publica uma tag `v*.*.*`:
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
 ## Créditos e licença
 
 - **Código do aplicativo**: licença [MIT](LICENSE).

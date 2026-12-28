@@ -3,10 +3,18 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "main": "electron/main.cjs",
+  "author": "Cadência",
   "description": "Aplicativo web de treino diário offline em português do Brasil.",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:native": "node scripts/build-native-web.mjs",
+    "desktop:dev": "node scripts/electron-dev.mjs",
+    "desktop:dir": "npm run build:native && electron-builder --config electron-builder.yml --dir",
+    "desktop:build": "npm run build:native && electron-builder --config electron-builder.yml",
+    "mobile:sync": "npm run build:native && cap sync android",
+    "mobile:open": "cap open android",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -14,6 +22,8 @@
     "format": "prettier --write ."
   },
   "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
     "@fontsource/barlow": "^5.1.1",
     "@fontsource/barlow-condensed": "^5.1.1",
     "@tanstack/react-virtual": "^3.13.6",
@@ -26,6 +36,7 @@
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
     "@eslint/js": "^9.23.0",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.3.0",
@@ -34,6 +45,8 @@
     "@types/react": "^19.0.12",
     "@types/react-dom": "^19.0.4",
     "@vitejs/plugin-react": "^4.3.4",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
     "eslint": "^9.23.0",
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.19",
